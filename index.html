@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ระบบบันทึกและติดตามค่า pH ค่าหินปูน และข้อมูลการตรวจสอบคุณภาพน้ำ">
+    <title>ระบบบันทึกค่า pH และค่าหินปูน</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <h1>📊 ระบบบันทึกค่า pH</h1>
+                <p class="subtitle">บันทึกและติดตามค่าคุณภาพน้ำ</p>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Input Form Section -->
+            <section class="card form-section">
+                <h2>🔬 บันทึกข้อมูลใหม่</h2>
+                <form id="phForm" class="ph-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="location">ชื่อที่ตรวจ</label>
+                            <input type="text" id="location" name="location" placeholder="ระบุชื่อสถานที่" required
+                                autocomplete="off">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="date">วันที่ตรวจ</label>
+                            <input type="date" id="date" name="date" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ph">ค่า pH</label>
+                            <input type="number" id="ph" name="ph" placeholder="0.0 - 14.0" step="0.1" min="0" max="14"
+                                required autocomplete="off">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="limestone">ค่าหินปูน (ppm)</label>
+                            <input type="number" id="limestone" name="limestone" placeholder="ระบุค่าหินปูน" step="0.01"
+                                min="0" required autocomplete="off">
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <span>💾 บันทึกข้อมูล</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="exportBtn">
+                            <span>📥 ส่งออก CSV</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="backupBtn"
+                            style="border-color: var(--success-color); color: var(--success-color);">
+                            <span>☁️ สำรองข้อมูล (JSON)</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="restoreBtn"
+                            style="border-color: var(--warning-color); color: var(--warning-color);">
+                            <span>📂 กู้คืนข้อมูล</span>
+                        </button>
+                        <input type="file" id="restoreInput" accept=".json" style="display: none;">
+                    </div>
+                </form>
+            </section>
+
+            <!-- Data Table Section -->
+            <section class="card table-section">
+                <div class="section-header">
+                    <h2>📋 ประวัติการตรวจสอบ</h2>
+                    <div class="header-actions">
+                        <div class="stats">
+                            <span class="stat-badge">ทั้งหมด: <strong id="totalCount">0</strong> รายการ</span>
+                        </div>
+                        <button id="refreshBtn" class="btn btn-secondary" title="รีเฟรชข้อมูล">
+                            <span>🔄 รีเฟรช</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ลำดับ</th>
+                                <th>วันที่ตรวจ</th>
+                                <th>ชื่อที่ตรวจ</th>
+                                <th>ค่า pH</th>
+                                <th>ค่าหินปูน (ppm)</th>
+                                <th>สถานะ pH</th>
+                                <th>การจัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataTableBody">
+                            <tr class="empty-state">
+                                <td colspan="7">ยังไม่มีข้อมูล กรุณาเพิ่มข้อมูลใหม่</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✏️ แก้ไขข้อมูล</h2>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <form id="editForm">
+                <input type="hidden" id="editIndex">
+
+                <div class="form-group">
+                    <label for="editLocation">ชื่อที่ตรวจ</label>
+                    <input type="text" id="editLocation" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editDate">วันที่ตรวจ</label>
+                    <input type="date" id="editDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editPh">ค่า pH</label>
+                    <input type="number" id="editPh" step="0.1" min="0" max="14" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editLimestone">ค่าหินปูน (ppm)</label>
+                    <input type="number" id="editLimestone" step="0.01" min="0" required>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">💾 บันทึกการแก้ไข</button>
+                    <button type="button" class="btn btn-secondary" id="cancelEdit">ยกเลิก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
